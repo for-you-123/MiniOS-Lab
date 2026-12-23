@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.6　文件描述符与共享文件偏移 · MiniOS Lab</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css"><link rel="icon" href="data:,"><link rel="stylesheet" href="fd.css"></head>
+<body data-page="live" data-note="fd"><header class="appbar"><a class="brand" href="index.html"><span class="brandmark">M<span>_</span></span> MiniOS Lab</a><span class="bar-divider"></span><a class="course-name" href="index.html">课程首页</a><span class="crumb">/　实时实验</span><div class="bar-end"><span class="local">正在连接…</span><a class="ghost" href="reference.html">速查手册</a><button class="ghost menu-toggle" aria-controls="sidebar" aria-expanded="false">课程目录</button></div></header><div class="shell"><aside class="sidebar" id="sidebar"><h2>课程目录</h2><div id="nav"></div></aside>
+<main class="work guided">
+ <div class="lesson-head"><div><h1>2.6　文件描述符与共享文件偏移</h1><p>复核员为何漏读了开头？</p></div><div class="controls"><button id="stop" hidden>结束会话</button><button data-do="restart">↺ 重新开始</button></div></div>
+ <nav class="steps" id="steps" aria-label="实验步骤"></nav>
+ <div class="workspace">
+  <article class="lesson-panel"><div class="panel-tab"><span>实验任务 <small>· 校园在线评测系统</small></span><button type="button" id="log-link">实验笔记 ↓</button></div>
+   <div class="lesson-body"><div id="task" aria-live="polite"></div><div id="help"></div>
+    <div class="knowledge"><a href="knowledge.html?ch=2" target="_blank" rel="noopener">查看知识点 ↗</a></div>
+    <details><summary>验收条件</summary><p>比较父子进程共享偏移和独立打开后的读取结果，完成最后的偏移推演。</p><small>读取及偏移来自本机 Linux 实验。代码片段展示关键操作，完整程序还需处理错误和资源释放。切换到自由操作模式会开启另一轮实验。</small></details>
+    <details class="note-panel"><summary>实验笔记</summary><textarea id="note" aria-label="实验笔记"></textarea><small class="muted">自动保存到本机</small></details>
+   </div>
+  </article>
+  <section class="observation"><div class="observe-head">实时系统观测</div><div class="observe-body"><div id="screen"></div><div class="info" id="info"></div></div></section>
+ </div>
+ <footer class="lesson-footer"><a id="prev" class="ghost" hidden>← 上一个实验</a><span role="status" id="status"></span><a href="live.html?exp=fd&amp;mode=free">自由操作模式</a><a id="next" class="primary" hidden>下一个实验 →</a></footer>
+</main></div>
+<script src="catalog.js"></script><script src="workspace.js"></script><script src="notes.js"></script><script src="fd.js"></script></body></html>

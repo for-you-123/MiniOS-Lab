@@ -1,0 +1,387 @@
+{
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "position": 1,
+      "passed": 30,
+      "medians": {
+        "wait_ms": 305.21400000000006,
+        "repair_ms": 4.32
+      },
+      "samples": [
+        {
+          "wait_ms": 304.588,
+          "repair_ms": 4.463,
+          "fd": 4,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 348.191,
+          "repair_ms": 10.682,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 312.97,
+          "repair_ms": 3.854,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 309.332,
+          "repair_ms": 5.225,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 307.383,
+          "repair_ms": 4.487,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.531,
+          "repair_ms": 3.88,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.796,
+          "repair_ms": 8.449,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 303.881,
+          "repair_ms": 4.294,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.155,
+          "repair_ms": 4.881,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.686,
+          "repair_ms": 3.304,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.267,
+          "repair_ms": 3.986,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.072,
+          "repair_ms": 4.122,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.45,
+          "repair_ms": 3.552,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.322,
+          "repair_ms": 3.954,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.343,
+          "repair_ms": 3.903,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 307.153,
+          "repair_ms": 4.416,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.53,
+          "repair_ms": 4.181,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.611,
+          "repair_ms": 4.346,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.527,
+          "repair_ms": 3.597,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.232,
+          "repair_ms": 4.585,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.559,
+          "repair_ms": 4.828,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 310.786,
+          "repair_ms": 4.251,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.576,
+          "repair_ms": 2.878,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.196,
+          "repair_ms": 6.48,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.23,
+          "repair_ms": 5.092,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.332,
+          "repair_ms": 3.373,
+          "fd": 5,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.238,
+          "repair_ms": 5.002,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.11,
+          "repair_ms": 8.886,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.725,
+          "repair_ms": 7.129,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 314.915,
+          "repair_ms": 3.997,
+          "fd": 7,
+          "confirmed": true
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "passed": 30,
+      "medians": {
+        "wait_ms": 305.32399999999996,
+        "repair_ms": 3.9095
+      },
+      "samples": [
+        {
+          "wait_ms": 305.6,
+          "repair_ms": 5.167,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 303.752,
+          "repair_ms": 3.1,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 303.693,
+          "repair_ms": 4.893,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.325,
+          "repair_ms": 3.259,
+          "fd": 10,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.971,
+          "repair_ms": 3.236,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.545,
+          "repair_ms": 3.643,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.538,
+          "repair_ms": 4.255,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.111,
+          "repair_ms": 3.043,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.664,
+          "repair_ms": 4.999,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 320.87,
+          "repair_ms": 4.246,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.191,
+          "repair_ms": 3.509,
+          "fd": 10,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.29,
+          "repair_ms": 2.789,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.019,
+          "repair_ms": 5.581,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 307.908,
+          "repair_ms": 3.51,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.755,
+          "repair_ms": 3.749,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 307.453,
+          "repair_ms": 5.6,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.822,
+          "repair_ms": 3.205,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.154,
+          "repair_ms": 14.17,
+          "fd": 10,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.869,
+          "repair_ms": 4.288,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.583,
+          "repair_ms": 3.327,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 307.434,
+          "repair_ms": 5.56,
+          "fd": 11,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.22,
+          "repair_ms": 5.074,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.145,
+          "repair_ms": 3.446,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.919,
+          "repair_ms": 4.553,
+          "fd": 9,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.002,
+          "repair_ms": 4.893,
+          "fd": 7,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 306.241,
+          "repair_ms": 3.654,
+          "fd": 10,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 308.097,
+          "repair_ms": 3.784,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 304.861,
+          "repair_ms": 3.916,
+          "fd": 8,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.323,
+          "repair_ms": 3.903,
+          "fd": 6,
+          "confirmed": true
+        },
+        {
+          "wait_ms": 305.922,
+          "repair_ms": 4.569,
+          "fd": 9,
+          "confirmed": true
+        }
+      ]
+    }
+  ]
+}

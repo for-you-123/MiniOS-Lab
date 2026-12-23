@@ -1,0 +1,19 @@
+.seek-right{display:flex;flex-direction:column}
+.seek-right .terminal{flex:1;min-height:0;border-radius:9px}
+#editor{padding:14px 18px;overflow:auto;max-height:60%;background:#17323e}
+#editor select,#editor input{background:#203e60;border:1px solid #6696d3;color:#aff2dd;max-width:100%}
+#editor input{width:100%}
+#editor:empty{display:none}
+#msg,.info p{white-space:pre-line}
+#task .line{margin:6px 0}
+#task select{padding:4px}
+#task input{width:100%}
+.tutor{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;font-size:14px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs button{flex:auto;padding:7px 5px;font-size:13px}
+.tabs button[aria-expanded=true]{background:var(--primary);color:white}
+#guide{margin-top:12px;background:var(--bg);border-radius:7px;padding:12px}
+#guide pre{background:white;font-size:13px}
+#source pre{font-size:12px}
+.seek-right .info{padding:10px 16px;margin:0;max-height:32%;overflow:auto}
+@media(max-width:760px),(max-height:500px){.seek-right{min-height:560px}}
