@@ -1,0 +1,24 @@
+/build/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.vscode/
+.idea/
+.DS_Store
+state.json*
+
+# Local acceptance / screen captures
+.venv/
+.venv-*/
+Windows-results-*/
+local-qa*/
+take-*/
+node_modules/
+*.mp4
+*.webm
+*.zip
+*.7z
+*.tgz
+minios_accept.sh
+minios_envcheck*.sh

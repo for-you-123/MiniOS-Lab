@@ -1,0 +1,11 @@
+#screen{background:var(--dark);color:white;padding:18px;border-radius:8px}
+#screen small,.key{color:#bfd1da;font-size:13px}
+.tag,.num{color:#a3d5ff;font-size:14px}
+.track,.key{margin-top:16px}
+#screen .cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;text-align:center}
+.cells b{border-radius:5px;background:#294550;font-size:18px;padding:6px 0}
+.cells .cur{background:#99cdff;color:#10252e}
+.cells .kid{background:var(--prompt);color:#10252e}
+.cells i{font:13px var(--mono);color:#acc0d5}
+#screen .line{flex-wrap:wrap}
+#status{font-size:14px}
