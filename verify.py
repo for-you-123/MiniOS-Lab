@@ -53,7 +53,14 @@ try:
     run('shell','prepare run_normal',False)
     run('process','create exit reap',True)
     run('fd','create parent_read3 child_read reopen child_read finish',True)
-    run('pipe','block_read write close_writer read finish',True)
+    # Keep the previous shortcut as a negative control, even if the final read sees EOF.
+    for actions in ('block_read write close_writer read finish',
+                    'read block_read write close_writer read finish',
+                    'block_read write write close_writer read read finish',
+                    'read block_read write write close_writer read finish',
+                    'read block_read write write close_writer drain read finish'):
+        run('pipe',actions,False)
+    run('pipe','read block_read write write close_writer read read finish',True)
     for i in range(6):
         r=start('shell')
         assert call('live',op='resume',session_id=r['session_id'])['engine_pid']==r['engine_pid']

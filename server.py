@@ -19,6 +19,7 @@ from live_server import LiveManager, LiveError, enable_subreaper
 # 避免「端口自动切换后 localStorage 因 origin 变化而看起来丢记录」的问题。
 STATE_DIR = os.environ.get("MINIOS_LAB_STATE", os.path.join(os.path.expanduser("~"), ".local", "share", "minios-lab"))
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
+POSITION_FILE = os.path.join(STATE_DIR, "position.json")
 STATE_LOCK = threading.Lock()
 
 
@@ -49,12 +50,36 @@ def _load_state():
     return d
 
 
-def _save_state(d):
-    os.makedirs(STATE_DIR, exist_ok=True)
-    tmp = STATE_FILE + ".tmp"
+def _save_state(d, path=STATE_FILE):
+    tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False)
-    os.replace(tmp, STATE_FILE)
+    os.replace(tmp, path)
+
+
+def _attach_position(state, visit=None):
+    """Called under state_lock. Step 2 rewrites state.json with only its three fields."""
+    def valid(item):
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            return False
+        if type(item.get("u")) is not int or not 0 < item["u"] <= int(time.time()*1000)+60000:
+            return False
+        return ((item.get("page") == "lab" and item["id"] in PROJECTS) or
+                (item.get("page") == "live" and item["id"] in DEEP_PROJECTS))
+
+    try:
+        with open(POSITION_FILE, encoding="utf-8") as f:
+            last = json.load(f)
+    except (FileNotFoundError, ValueError):
+        last = None
+    if not valid(last):
+        last = None
+    if (valid(visit) and not state["completed"].get(visit["id"])
+            and (last is None or visit["u"] > last["u"])):
+        last = {k: visit[k] for k in ("id", "u", "page")}
+        _save_state(last, POSITION_FILE)
+    if last:
+        state["position"] = last
 
 
 def _reconcile(remote, local):
@@ -357,6 +382,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 with state_lock():
                     d = _load_state()
+                    _attach_position(d)
             except (OSError, ValueError):
                 self.send(503, {"error": "记录暂时不可读，请检查或备份 state.json。"}, "application/json")
                 return
@@ -382,6 +408,7 @@ class H(BaseHTTPRequestHandler):
             return
         ct = "text/html; charset=utf-8" if fp.endswith(".html") else \
              "text/javascript; charset=utf-8" if fp.endswith(".js") else \
+             "image/png" if fp.endswith(".png") else \
              "text/css; charset=utf-8"
         self.send(200, open(fp, "rb").read(), ct)
 
@@ -413,7 +440,7 @@ class H(BaseHTTPRequestHandler):
             return
 
         if self.path == "/api/state":
-            if set(data) - {"completed", "reviews", "notes"}:
+            if set(data) - {"completed", "reviews", "notes", "visit"}:
                 self.send(400, {"error": "请求无效。"}, "application/json; charset=utf-8")
                 return
             if "completed" in data and not isinstance(data["completed"], dict):
@@ -429,6 +456,7 @@ class H(BaseHTTPRequestHandler):
                 with state_lock():
                     merged = _reconcile(_load_state(), data)
                     _save_state(merged)
+                    _attach_position(merged, data.get("visit"))
             except (OSError, ValueError):
                 self.send(503, {"error": "记录暂时无法保存，请检查状态目录。"}, "application/json")
                 return

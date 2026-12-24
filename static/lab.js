@@ -16,17 +16,20 @@
     const d = await r.json();
     if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
     sessionId = d.session_id;
-    $('knowledge').innerHTML = d.knowledge + '　<a target="_blank" rel="noopener" href="knowledge.html?ch=' + d.chapter + '">查看知识点</a>';
+    $('knowledge').innerHTML = d.knowledge + '　<a target="minios-reading" rel="opener" href="knowledge.html?ch=' + encodeURIComponent(d.chapter) + '&amp;return=' + encodeURIComponent('lab.html?exp=' + exp) + '">查看知识点</a>';
     const meta=(await MiniOS.chapters).flatMap(c=>c.experiments).find(x=>x.id===exp);
     Learning.mount(exp,meta);
     LabCases.mount(exp,meta);
+    MiniOS.enableReader();
     if(d.probe){
       const b=document.createElement('button');
       b.className='ghost fill-command'; b.textContent='填入观察命令 · '+d.probe;
-      b.onclick=()=>{$('input').value='python3 tools/lab_probe.py '+d.probe;$('input').focus();};
-      $('task').after(b);
+      b.onclick=()=>{Learning.preset();$('input').value='python3 tools/lab_probe.py '+d.probe;$('input').focus();};
+      (['4_3','4_4'].includes(exp) && $('prediction') || $('task')).after(b);
     }
     ($('milestones')).replaceChildren(...d.milestones.map(m => line('milestone', '☐ ' + m)));
+    const summary=document.querySelector('.case-check summary');
+    if(summary)summary.textContent='验收条件 0 / '+d.milestones.length+' · 查看明细';
     $('output').append(line('sys', '实验会话 #' + sessionId.slice(0,8) + ' 已就绪（第 ' + d.chapter + ' 章 ' + d.chapter_title + '）。'));
     status('已达成 0 / '+d.milestones.length+' 项');
   }
@@ -48,8 +51,10 @@
       if (d.stdout) $('output').append(line('out', d.stdout));
       if (d.stderr) $('output').append(line('err', d.stderr));
       if (d.exit !== null && d.exit !== 0) $('output').append(line('err', '[exit ' + d.exit + ']'));
-      if (d.feedback) $('output').append(line(d.done ? 'ok' : 'err', d.feedback));
+      if (d.feedback) $('output').append(line(d.done ? 'ok' : 'err', exp==='4_3' && d.done?'观察通过。请在任务区对照本轮数据，尝试进程推演。':d.feedback));
       Learning.term(cmd.trim(),d,document.querySelectorAll('#milestones .done').length);
+      if(exp==='4_4' && d.done)ProcessUnit.snapshot(d.stdout);
+      if(d.done && typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('lesson-complete'));
       if (Array.isArray(d.milestones) && d.milestones.length) {
         const ul = $('milestones');
         ul.replaceChildren();
@@ -57,7 +62,7 @@
         const progress=document.querySelector('.case-check summary');
         if(progress)progress.textContent='验收条件 '+d.milestones.filter(m=>m.ok).length+' / '+d.milestones.length+' · 查看明细';
         const nd = d.milestones.filter(m => m.ok).length;
-        if (d.done) { markDone(); status('实验通过（' + nd + '/' + d.milestones.length + '）', true); }
+        if (d.done) { markDone(); status((exp==='4_3'?'观察通过':'实验通过')+'（' + nd + '/' + d.milestones.length + '）', true); }
         else status('进度 ' + nd + '/' + d.milestones.length);
       }
     } catch (e) {

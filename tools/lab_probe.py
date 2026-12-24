@@ -139,6 +139,9 @@ def threads():
     t=threading.Thread(target=worker);t.start()
     try:
         if not ready.wait(2): raise RuntimeError('worker not ready')
+        print('thread      PID      TID')
+        print(f'main   {os.getpid():8d} {threading.get_native_id():8d}')
+        print(f'worker {result[0]:8d} {result[1]:8d}')
         print(f'same_pid={int(result[0]==os.getpid())}; different_tid={int(result[1]!=threading.get_native_id())}; task_seen={int(Path(f"/proc/self/task/{result[1]}").exists())}')
     finally: release.set();t.join(2)
     print('joined='+str(int(not t.is_alive())))
@@ -187,6 +190,7 @@ def network(mode):
                     b=conn.recv(16)
                     if not b: break
                     data+=b
+                print(f'listen_fd={listener.fileno()}; connected_fd={conn.fileno()}')
                 print(f'distinct_fd={int(listener.fileno()!=conn.fileno())}; tcp={data.decode()}; eof={len(b)}')
     else:
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as r,socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as w:

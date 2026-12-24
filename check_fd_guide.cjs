@@ -9,7 +9,9 @@ const vm=require('node:vm'),assert=require('node:assert/strict');
  const wait=()=>new Promise(r=>setTimeout(r,5));
  async function load(){
  const nodes={};
- const ctx={console,assert,Date,URLSearchParams,location:{search:'?exp=fd',host:'localhost'},
+ // The controller emits coach events. Rendering is covered by acceptance/friends.py.
+ const LabFriends={mount(id){assert(id)},show(stage,text){assert(stage);assert(text)}};
+ const ctx={LabFriends,console,assert,Date,URLSearchParams,location:{search:'?exp=fd',host:'localhost'},
  document:{body:{dataset:{page:'live'}},getElementById(id){if(['nav','sidebar','sync-warning'].includes(id))return null;return nodes[id]??={lastElementChild:{},querySelectorAll(){return []}}},addEventListener(){},querySelectorAll(){return []},querySelector(){return null}},
  localStorage:storage,sessionStorage:storage,addEventListener(){},wait,
  fetch:(p,opt)=>{let result=fetch(new URL(p,base),opt);pending.push(result);return result}};

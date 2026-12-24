@@ -16,7 +16,7 @@ const Guide={
     "steps": "pwd\nls -a"
   },
   "1_4": {
-    "hint1": "交接单的名字每轮不同",
+    "hint1": "隐藏文件的名字每轮不同",
     "hint2": "用 ls 的全部条目模式找 .ticket，再 cat 原名",
     "quiz": "换一轮还能直接用旧文件名吗？",
     "correct": "不能保证，需要重新列目录",
@@ -45,12 +45,12 @@ const Guide={
     "quiz": "改成 echo B 会多什么？",
     "correct": "默认附加换行",
     "wrong": "没有区别",
-    "steps": "make app\ncat Makefile\nprintf B > b.txt\nmake app\ncat app"
+    "steps": "make app\ncat Makefile\nprintf B > b.txt\nmake app\nwc -c app\ncat app"
   },
   "3_1": {
     "hint1": "看长列表第一个字符",
     "hint2": "ls 用 -ld 观察 /dev/null，再运行观察器",
-    "quiz": "评测程序要重新读取管道中已消费的日志，应该怎么改？",
+    "quiz": "程序要重新读取管道中已消费的日志，应该怎么改？",
     "correct": "读取时同步保存到普通文件，再从文件定位回放。",
     "wrong": "复制管道读端，再对副本调用 lseek()。",
     "steps": "ls -ld /dev/null\npython3 tools/lab_probe.py fd-types"
@@ -90,17 +90,17 @@ const Guide={
   "3_6": {
     "hint1": "区分大小和 inode 编号",
     "hint2": "ls -li 对照 stat 的 %F 与 %s",
-    "quiz": "文件名更长一定增加内容字节数吗？",
-    "correct": "不会，名字不属于文件内容",
-    "wrong": "会",
+    "quiz": "另一份文件的 ls -li 输出为 8021 -rw-r--r-- 1 li dev 12 Dec 24 10:00 log，文件有多长？",
+    "correct": "12 字节。长度在组名 dev 后面",
+    "wrong": "8021 字节，取第一个数字",
     "steps": "ls -li sample.txt\nstat -c '%F %s' sample.txt"
   },
   "4_3": {
     "hint1": "关注执行新程序前后的身份",
     "hint2": "用观察器对照 fork 和 exec 前后的 PID",
-    "quiz": "exec 成功后 PID 会换吗？",
-    "correct": "不换，替换程序映像",
-    "wrong": "会",
+    "quiz": "子进程里的 fork 返回 0，说明它的 PID 是 0 吗？",
+    "correct": "不，0 表示正在执行子进程分支",
+    "wrong": "是，返回值就是自己的 PID",
     "steps": "python3 tools/lab_probe.py fork-exec"
   },
   "4_4": {
@@ -225,10 +225,10 @@ const Guide={
   },
   "10_1": {
     "hint1": "先看连接，再看收发",
-    "hint2": "核对回环地址和应答",
-    "quiz": "回环实验成功能证明公网可达吗？",
-    "correct": "不能，只测试本机",
-    "wrong": "能",
+    "hint2": "对比 listen_fd 和 connected_fd，核对收到的内容和最后一次 recv 返回值",
+    "quiz": "又有一位客户端接入。要继续给原客户端回复，用哪个描述符？",
+    "correct": "原客户端的已连接描述符",
+    "wrong": "监听描述符",
     "steps": "python3 tools/lab_probe.py tcp"
   },
   "10_3": {
@@ -265,11 +265,11 @@ const Guide={
   },
   "pipe": {
     "hint1": "把没有数据和没有写端分开",
-    "hint2": "先让读者等数据，唤醒后关闭最后一个写端，再读",
+    "hint2": "先空读，再让阻塞读者等待。第一次写唤醒它，第二次写后确认有 5 B 未读。关闭写端，连续读取到 EOF",
     "quiz": "写端都关了但还有数据，下一次读一定返回 0 吗？",
     "correct": "不，会先读剩余数据",
     "wrong": "是",
-    "steps": "创建阻塞读者 → 写 HELLO → 关闭写端 → 读 → 结束实验"
+    "steps": "读 → 创建阻塞读者 → 写 HELLO → 写 HELLO → 关闭写端 → 读 → 读 → 结束实验"
   },
   "shell": {
     "hint1": "先确定哪个下游还在等",
@@ -286,12 +286,15 @@ const Learning=(()=>{
   const $=id=>document.getElementById(id), E=MiniOS.create, key='minios-review-2';
   const read=()=>{try{return JSON.parse(localStorage.getItem(key))||[]}catch{return []}};
   let k,L,m,active=false;
+  const friends=typeof LabFriends==='undefined'?null:LabFriends;
   function store(){try{const list=[m,...read().filter(x=>x.run!==m.run)].slice(0,120);localStorage.setItem(key,JSON.stringify(list));if(typeof MiniOS!=='undefined'&&MiniOS.pushState)MiniOS.pushState({reviews:[m]})}catch{}}
   // A prediction is a private self-check. Compare only with the actual next result.
   let prediction=null;
   function predict(id,box){
     prediction=null;
     const prompts={
+      '4_3':['子进程调用 exec 加载新程序后，它的 PID 会怎样？',['保持不变','换一个 PID']],
+      '4_4':['采样时发现状态 Z，这个进程还在执行吗？',['还在执行','已退出']],
       fd:['创建子进程，父读 3 字节后子读 1 字节。子进程会读到什么？',['A','D']],
       pipe:['在管道仍有写端且没有数据时，先点“读”。非阻塞 read 会返回什么？',['0','-1']],
       '9_2':['单槽已放入第一项，下一次槽位操作会是什么？',['put 2','take 1']]
@@ -312,7 +315,8 @@ const Learning=(()=>{
       buttons.append(b);
     }
     prediction=data;
-    box.after(node);
+    const anchor=['4_3','4_4'].includes(id) ? $('task')||box : box;
+    anchor.after(node);
   }
   function compare(actual,why){
     if(!prediction||prediction.done)return;
@@ -323,7 +327,7 @@ const Learning=(()=>{
   }
   function mount(id,meta){
     k=id;L=Guide[k];active=true;
-    m={run:Date.now(),id,title:lessonCatalog[id][0],hints:0,answer:false,seconds:0,errors:0,steps:0,review:null};
+    m={run:Date.now(),id,title:lessonCatalog[id][0],hints:0,preset:false,answer:false,seconds:0,errors:0,steps:0,review:null};
     $('prediction')?.remove();$('review')?.remove();
     const ref=$('instructions');
     $('steps-text').textContent=L.steps;
@@ -334,9 +338,8 @@ const Learning=(()=>{
     $('solution').ontoggle=()=>{if(active&&$('solution').open)m.answer=true};
     predict(k,ref);
   }
-  function record(err,msg){
+  function record(err){
     m.steps++;if(err)m.errors++;
-    if(msg)$('output').append(E('div',err?'err':'sys',msg));
   }
   // 常见错误规则：按实验归类；命中且未推进目标时给出针对性反馈。
   // 每条为 [正则(匹配命令文本), 反馈文案]，未命中走下方通用提示。
@@ -346,8 +349,8 @@ const Learning=(()=>{
            [/^uname\s+--all/,'--all 是全部信息，题目只要内核名称。'],
            [/^cat\s+\/etc\/(issue|issue\.net|motd)/,'发行版信息在 /etc/os-release，不是 /etc/issue。']],
     '1_3':[[/^ls(\s*)$/,'普通 ls 略过点开头的文件，加 -a 显示全部。']],
-    '1_4':[[/^ls(\s*)$/,'加 -a 才能看到 .ticket 开头的隐藏交接单，再 cat 它的完整名字。'],
-           [/^cat\s+\.?ticket/,'交接单是隐藏文件且名字每轮随机：先 ls -a 抄下完整的 .ticket-XXXX。']],
+    '1_4':[[/^ls(\s*)$/,'加 -a 才能看到 .ticket 开头的隐藏文件，再用 cat 读取它。'],
+           [/^cat\s+\.?ticket/,'文件名每轮随机。先用 ls -a 确认 .ticket- 后面的完整编号。']],
     '2_2':[[/^readelf\s+\/bin\/ls(\s*)$/,'readelf 还需要 -h 才读得到 ELF 文件头。'],
            [/^(file|cat|head)\s+/,'读 ELF 文件头用 readelf -h，不是 file/cat。']],
     '2_4':[[/^make(\s+app)?$/,'先 make -n app 预览构建计划，看清要执行的命令，再 make app。']],
@@ -358,6 +361,23 @@ const Learning=(()=>{
   };
   function nextMilestone(r){const m=(r.milestones||[]).find(x=>!x.ok);return m?('「'+m.desc+'」'):'未完成的目标';}
   function term(cmd,r,prior){
+    function respond(err,msg,stalled=false){
+      record(err);
+      $('output').append(E('div',err?'err':'sys',msg));
+      friends?.command(r,prior,msg,err||stalled,L.hint2);
+    }
+    if(k==='4_4' && active && r.done && /state=Z\b/.test(r.stdout||'')){
+      compare('已退出','采样后观察器已执行回收。');
+    }
+    if(k==='4_3' && r.done && typeof PidLesson!=='undefined'){
+      const pair=PidLesson.parse(r.stdout);
+      if(pair && active){
+        compare('保持不变','对照下方两次编号。');
+        record(false);finish(pair);
+        return;
+      }
+      if(pair && !active){PidLesson.repeat(pair);return}
+    }
     if(!active)return;
     if(k==='9_2' && r.done){
       const trace=r.stdout?.match(/put 1 \[1\]\s+(take 1|put 2)/);
@@ -367,15 +387,38 @@ const Learning=(()=>{
     const ticket=r.stdout?.match(/\.ticket-[a-f0-9]{6}/)?.[0];
     if(k==='1_4'&&ticket)$('steps-text').textContent=L.steps.replace('.ticket-本轮编号',ticket);
     if(r.done){record(false);finish();return}
-    if(count>prior){record(false,r.exit?'已复现预期故障！看看报错里缺哪个依赖。':'已完成 '+count+' 项，继续：'+nextMilestone(r));return}
+    if(k==='2_5'){
+      if(r.exit===0 && /^wc\s+-c\s+app$/.test(cmd)){
+        const n=Number.parseInt(r.stdout,10);
+        respond(false,'app 长度为 '+n+' 字节。'+(n===2?'长度符合要求，再用 cat app 核对内容。':'目标是 2 字节。用 cat app 检查内容及末尾的转义字符。'));
+        return;
+      }
+      if(r.exit===0 && /^printf\b.*>\s*b\.txt$/.test(cmd)){
+        respond(false,'已写入 b.txt。输入文件已改变，需要重新构建 app，再读取结果。');
+        return;
+      }
+      if(r.exit===0 && cmd==='cat app' && r.stdout!=='AB'){
+        respond(true,'先修正依赖文件，再重新构建。只修改输入文件不会自动更新 app。');
+        return;
+      }
+      if(r.exit===0 && cmd==='cat Makefile' && r.milestones[0]?.ok && !r.milestones[2]?.ok){
+        respond(false,'对照冒号右侧的两个文件名与第一次报错。补齐缺少的文件后再构建。');
+        return;
+      }
+    }
+    if(k==='3_6' && r.exit===0 && /^ls\b/.test(cmd) && !r.milestones[1]?.ok){
+      respond(false,r.milestones[0]?.ok?'组名后的数字是内容长度。先记下它，再用 stat 核对类型和字节数。':'需要同时显示编号和详细属性。请对照 -i 与 -l 两个选项。',!r.milestones[0]?.ok);
+      return;
+    }
+    if(count>prior){respond(false,r.exit?'已复现预期故障！看看报错里缺哪个依赖。':'已完成 '+count+' 项，继续：'+nextMilestone(r));return}
     let msg='';
-    if(/^(unmae|uanme|unam)\b/.test(cmd))msg='想输入 uname 吗？检查字母顺序。';
+    if(k==='1_1'&&/^(unmae|uanme|unam)\b/.test(cmd))msg='想输入 uname 吗？检查字母顺序。';
     else if(r.exit===null)msg='当前练习不支持这个写法，不一定是 Linux 语法错误。';
     else if(k==='2_4' && /up to date/.test(r.stdout) && !r.milestones[0]?.ok)msg='产物已生成，当前没有待执行的计划。刷新页面重建环境，先预览再构建。';
     else if(/No such file/.test(r.stderr))msg='先列出目录，检查大小写、点号和文件名。';
     else{const rules=MISTAKES[k]||[];for(const re of rules){if(re[0].test(cmd)){msg=re[1];break;}}}
     if(!msg&&r.exit!==0)msg='检查终端报错和参数，可展开操作指导。';
-    record(!!msg,msg||('命令执行了，但没推进目标。下一步：'+nextMilestone(r)));
+    respond(!!msg,msg||('命令执行了，但没推进目标。下一步：'+nextMilestone(r)),true);
   }
   function live(r){
     if(!active)return;
@@ -399,26 +442,59 @@ const Learning=(()=>{
     if(r.passed)finish();else if(r.done)stop();
   }
   function stop(){if(prediction&&!prediction.done)compare(null,'预测已结束。');active=false}
-  function finish(){
-    stop();m.mode=m.answer?'参考完成':m.hints?'引导完成':'独立完成';store();
-    const box=E('section','learning');box.id='review';
-    box.append(E('h2','','本轮复盘 · '+m.mode),E('p','muted',summary(m)),E('h3','',L.quiz));
-    const feedback=E('p','');
+  function concept(box,onAnswer){
+    box.append(E('h3','',L.quiz));
+    const feedback=E('p',''),options=[];
     for(const idx of Math.random()<.5?['correct','wrong']:['wrong','correct']){
       const b=E('button','ghost',L[idx]);b.onclick=()=>{
-        m.review=idx==='correct';store();feedback.textContent=(m.review?'正确。':'再想一想：')+L.correct;
-        box.querySelectorAll('button').forEach(x=>x.disabled=true);
-      };box.append(b)
+        onAnswer(idx==='correct');
+        friends?.quiz(idx==='correct');
+        feedback.textContent=(idx==='correct'?'正确。':'再想一想：')+L.correct;
+        options.forEach(x=>x.disabled=true);
+      };options.push(b);box.append(b);
     }
-    box.append(feedback);if(typeof LabCases!=='undefined')LabCases.review(k,box);$('instructions').after(box);box.scrollIntoView({block:typeof matchMedia==='function'&&matchMedia('(max-width:1030px)').matches?'center':'nearest'});
+    box.append(feedback);
   }
-  const summary=x=>x.seconds+' 秒 · '+x.steps+' 次操作 · '+x.errors+' 次识别错误 · 查看提示 '+x.hints;
+  function finish(pair){
+    friends?.done();
+    stop();m.mode=pair?'观察完成':k==='4_4'?'已核对快照':'操作完成';store();
+    const box=E('section','learning');box.id='review';
+    if(pair){
+      PidLesson.review(box,pair,prediction?.choice,correct=>{
+        if(m.review===null){m.review=correct;store()}
+      });
+      const check=E('section','pid-concept');
+      check.append(E('small','','概念自测 · 不计入推演首答'));
+      concept(check,()=>{});
+      box.append(check);
+      $('prediction').hidden=true;
+      $('instructions').after(box);
+      if(!document.getElementById('task').closest('[hidden]'))box.scrollIntoView({block:'start'});
+      return;
+    }
+    const title=E('h2','','本轮复盘 · '+m.mode);
+    const state=E('strong','review-state','复盘未答');
+    state.setAttribute('aria-live','polite');
+    box.append(title,E('p','muted',summary(m)),state);
+    concept(box,correct=>{
+      if(m.review!==null)return;
+      m.review=correct;
+      state.textContent=correct?'复盘正确':'复盘待复习';
+      state.className='review-state '+(correct?'correct':'retry');
+      store();
+    });
+    if(typeof LabCases!=='undefined')LabCases.review(k,box);$('instructions').after(box);box.scrollIntoView({block:typeof matchMedia==='function'&&matchMedia('(max-width:1030px)').matches?'center':'nearest'});
+  }
+  const summary=x=>x.seconds+' 秒 · '+x.steps+' 次操作 · '+x.errors+' 次识别错误 · 展开提示 '+x.hints+' 次'+(x.preset?' · 已使用预置命令':'')+(x.answer?' · 已看参考步骤':'');
   function log(){
     const list=read().filter(x=>Object.hasOwn(lessonCatalog,x.id)),box=E('details','learning');
     box.append(E('summary','','学习记录 · '+list.length+' 轮已通过'));
-    for(const x of list)box.append(E('p','',new Date(x.run).toLocaleString()+'　'+x.title+' · '+x.mode+' · '+summary(x)+' · 复盘'+(x.review===null?'未答':x.review?'正确':'待复习')));
+    for(const x of list){
+      const label=x.mode==='观察完成'?'推演首答':'复盘';
+      box.append(E('p','',new Date(x.run).toLocaleString()+'　'+x.title+' · '+(x.mode==='独立完成'?'操作完成（旧记录）':x.mode)+' · '+summary(x)+' · '+label+(x.review===null?'未答':x.review?'正确':'待复习')));
+    }
     $('notes-box').before(box);
   }
   setInterval(()=>{if(active&&!document.hidden&&document.hasFocus())m.seconds++},1000);
-  return {mount,term,live,log,stop};
+  return {mount,term,live,log,stop,preset(){if(active)m.preset=true}};
 })();

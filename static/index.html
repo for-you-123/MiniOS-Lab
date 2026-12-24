@@ -1,11 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiniOS Lab · Linux 系统编程课程</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css"><link rel="icon" href="data:,"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiniOS Lab · Linux 系统编程实验平台</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css"><link rel="icon" href="data:,"><link rel="stylesheet" href="process_unit.css"></head>
 <body data-page="home">
-<header class="appbar"><a class="brand" href="index.html"><span class="brandmark">M<span>_</span></span> MiniOS Lab</a><span class="bar-divider"></span><a class="course-name" href="index.html">课程首页</a><span class="crumb">/　Linux 系统编程</span><div class="bar-end"><span class="local">正在连接…</span><a class="ghost" href="reference.html">速查手册</a><button class="ghost menu-toggle" aria-controls="sidebar" aria-expanded="false">课程目录</button></div></header>
+<header class="appbar"><a class="brand" href="index.html"><span class="brandmark">M<span>_</span></span> MiniOS Lab</a><span class="bar-divider"></span><a class="course-name" href="index.html">课程首页</a><span class="crumb">/　Linux 系统编程</span><div class="bar-end"><span class="local">正在连接…</span><button class="ghost notebook-open" type="button">我的笔记</button><a class="ghost" href="reference.html">速查手册</a><button class="ghost menu-toggle" aria-controls="sidebar" aria-expanded="false">课程目录</button></div></header>
 <div class="shell home-shell"><aside class="sidebar" id="sidebar"><h2>课程目录</h2><div id="nav"></div><nav class="side-links" aria-label="辅助入口"><a href="#records">学习进度与笔记</a></nav></aside>
 <main class="catalog">
-<section class="intro" id="learning"><div><h1>Linux 系统编程实验课程</h1><p>在校园在线评测系统中运行 Linux 命令，观察进程、文件和管道。</p><a class="primary" id="resume" href="lab.html?exp=1_1">开始学习 →</a></div><div class="course-progress"><span>我的课程进度</span><strong id="stat">加载中…</strong><div class="progress-track"><div id="progress-fill"></div></div><small id="progress-text"></small></div></section>
-<div class="catalog-heading"><div><span class="eyebrow">COURSE CATALOG</span><h2 class="catalog-title">课程章节</h2><p class="muted">从基础知识到综合实践，按章节顺序学习。</p></div></div>
+<section class="intro" id="learning">
+  <div>
+    <h1>Linux 系统编程实验平台</h1>
+    <p>在真实 Linux 环境中学习操作系统原理，从实验观察到独立编程与故障诊断。</p>
+    <p class="course-source">课程设计参考中国大学 MOOC · 电子科技大学《Linux 操作系统编程》</p>
+    <div class="course-actions">
+      <a class="primary" id="resume" aria-describedby="resume-target" hidden>开始学习 →</a>
+      <a class="ghost" href="#catalog">查看课程目录</a>
+    </div>
+    <p id="resume-target" aria-live="polite"></p>
+  </div>
+  <div class="course-progress">
+    <span>我的学习进度</span>
+    <div class="progress-count"><strong id="stat">加载中…</strong><span id="percent"></span></div>
+    <div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
+    <small id="progress-text"></small>
+  </div>
+</section>
+<section class="unit-entry" aria-label="进程生命周期实验单元"></section>
+<div class="catalog-heading" id="catalog" tabindex="-1"><div><span class="eyebrow">COURSE CATALOG</span><h2 class="catalog-title">课程章节</h2><p class="muted">从基础知识到综合实践，按章节顺序学习。</p></div></div>
 <div id="chapters" aria-live="polite"></div>
-<section class="notes-section" id="records"><div class="notes-heading"><div><span class="eyebrow">YOUR NOTES</span><h2 class="catalog-title">学习记录与笔记</h2></div><input id="noteq" type="search" aria-label="搜索笔记" placeholder="搜索我的笔记…" class="ref-search"></div><div id="notes-box" class="notes-list"></div></section>
-<p class="attribution">课程结构参考中国大学 MOOC 电子科技大学《Linux 操作系统编程》公开大纲；实验任务由本项目独立设计。校园在线评测系统仅作为具体实验题目的虚构业务背景。</p>
-</main></div><script src="cases.js"></script><script src="catalog.js"></script><script src="workspace.js"></script><script src="guide.js"></script><script src="home.js"></script></body></html>
+<section class="notes-section" id="records"><div class="notes-heading"><div><span class="eyebrow">YOUR NOTES</span><h2 class="catalog-title">学习记录与笔记</h2></div><input id="noteq" type="search" aria-label="搜索实验编号、标题或笔记内容" placeholder="搜索我的笔记…" class="ref-search"></div><div id="notes-box" class="notes-list"></div></section>
+<p class="attribution">实验在本机 Linux 环境中运行。学习进度和笔记保存在本机。</p>
+</main></div><script src="cases.js"></script><script src="catalog.js"></script><script src="workspace.js"></script><script src="notebook.js"></script><script src="friends.js"></script><script src="process_unit.js"></script><script src="guide.js"></script><script src="home.js"></script></body></html>

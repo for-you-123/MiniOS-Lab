@@ -8,6 +8,11 @@
   const key = document.body.dataset.note || new URLSearchParams(location.search).get('exp') || ({lab:'1_1',live:'shell'})[document.body.dataset.page] || document.body.dataset.page || 'home';
   let timer, dirty=false, revision=0;
   const status=note.parentElement.querySelector('.muted');
+  const all=MiniOS.create('button','all-notes','查看全部笔记 →');
+  all.type='button';
+  all.onclick=()=>Notebook.open();
+  status.setAttribute('role','status');
+  status.after?.(all);
   const apply=()=>{
     if(!revision)note.value=MiniOS.notes()[key]?.t||'';
   };
@@ -26,6 +31,7 @@
     clearTimeout(timer);timer=setTimeout(flush,600);
   });
   window.addEventListener('pagehide',flush);
+  window.addEventListener('notes-before-open',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
   MiniOS.chapters.then(apply,apply);
 })();

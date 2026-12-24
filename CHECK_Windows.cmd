@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set "MINIOS_CHECK_AUTO="
+if /i "%~1"=="--auto" set "MINIOS_CHECK_AUTO=1"
 set "PYTHONUTF8=1"
 rem Use a working interpreter with Playwright; some hosts have a stale py launcher.
 if not defined VIRTUAL_ENV goto try_local
@@ -33,5 +35,5 @@ echo To start the app without testing, use START_MiniOS_Lab.cmd.
 set "RC=2"
 :finish
 echo Acceptance exit code %RC%
-pause
+if not defined MINIOS_CHECK_AUTO pause
 exit /b %RC%

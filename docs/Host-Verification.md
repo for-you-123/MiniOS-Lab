@@ -1,5 +1,13 @@
 # MiniOS Lab · 运行验证与 Windows 复测说明
 
+## Step 4B 验收入口
+
+双击 `CHECK_Windows.cmd` 使用交互模式。若希望脚本自动读取新服务的网址、检查并停止本次测试服务，请在 Windows 命令行运行 `CHECK_Windows.cmd --auto`。需要 WSL2、可用的 Windows Python 和 Playwright、Edge 或 Chrome，以及下文的 Linux 依赖。使用独立状态目录，自动模式不打开可见浏览器窗口。
+
+检查 Windows-results 目录下的 host.txt、wsl.log、evidence.log、playwright.log 和各视口 audit.json。evidence.py 覆盖错误首答、真实编号、长度纠错、管道两条路径和全部页内阅读入口。完整浏览器通关另运行 acceptance/complete.py，须使用新的隔离实例。自动化结果只说明所测路径的功能表现。
+
+
+
 ## 当前版本
 
 课程共五章 35 项。verify.py 按目录执行 31 项命令、4 项实时实验及反例。test_regression.py 检查 8 组回归。test_course.py、test_fd_guide.py 和 test_seek.py 调用 Node 对接临时服务。在 Windows Node 转接环境，wait_service.cjs 等待本机端口转发就绪，限定 10 秒，只重试读取目录。失败时保留实际连接错误。

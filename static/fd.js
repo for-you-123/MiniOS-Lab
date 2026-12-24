@@ -9,6 +9,8 @@ const n=stage=r.step-1,f=r.facts,ps=r.processes;
 const a=ps[0]?.fds[0]?.offset,b=ps[1]?.fds[0]?.offset;
 if(!Number.isInteger(a)||!Number.isInteger(b))throw Error('未取得本轮偏移，请检查 /proc 访问条件。');
 const shared=f.relationship==='shared';
+const prompts=['对照两条轨道，父进程读取后，子进程的偏移会怎么变？','父进程已经读走 3 字节。子进程下次会读到哪个字母？','子进程实际读到 '+f.last_read?.data+'。怎样让它单独从头开始？','现在父进程偏移为 '+a+'，子进程偏移为 '+b+'。下一次读取会影响谁？','根据回收前的快照，分别跟踪两个独立的读取位置。'];
+LabFriends.show(n===1||n===4?'ask':'observe',prompts[n]);
 $('steps').innerHTML=['读取日志','预测结果','修复代码','验证偏移','独立判断'].map((t,i)=>'<span class="'+(i===n?'on':i<n?'past':'')+'">0'+(i+1)+'　'+t+'</span>').join('');
 const bar=(name,x,k)=>'<div class="track"><div class="line"><strong>'+name+'</strong><span class="num">偏移 '+x+'</span></div><div class="cells">'+[...f.sample].map((v,i)=>'<b class="'+(i===x?k:'')+'">'+v+'</b>').join('')+'</div><div class="cells idx">'+[...f.sample].map((v,i)=>'<i>'+i+'</i>').join('')+'</div></div>';
 $('screen').innerHTML='<div class="line"><strong>文件读取位置</strong><span class="tag">'+(history?'历史快照':'Linux 实时采样')+'</span></div><div class="line meta"><small>同一文件 · inode '+ps[0].fds[0].inode+'</small><small>快照 0'+(n+1)+' / 05</small></div>'+bar('父进程 · OFD A',a,'cur')+bar('子进程 · OFD '+(shared?'A':'B'),b,'kid')+'<div class="key">高亮格是下一次读取的位置，下方数字是字节偏移。</div>';
@@ -29,6 +31,7 @@ if(stage===4&&first===null)first=i===0;
 if(stage===4&&i===0){record();$('task').innerHTML='<small>本轮完成</small><h2>你已经区分了两种读取方式</h2><p>按题设推演，子进程会从偏移 1 读到 B。父进程读走 E、F，只会改变自己的偏移。</p><div class="feedback ok">共享读取进度用 dup 或 fork 继承的描述符。需要各自从头读取时，分别 open 同一个普通文件。</div><p>首次预测'+(guess==='D'?'正确':'与观测不同')+' · 修复尝试 '+(attempts+1)+' 次</p><button data-do="restart">重新开始</button>';return}
 if(stage===2)attempts++;persist();
 $('feedback').className='feedback';
+LabFriends.show('help',stage===2?(i===0?'dup 只增加一个编号。找一行能创建独立 OFD 的代码。':'移动共享偏移会同时影响父进程。哪种操作能让偏移独立？'):'只看子进程自己的偏移，再找出它的下一个字节。');
 $('feedback').textContent=stage===2?(i===0?'dup 只复制描述符，仍然共用同一个 OFD，偏移不会归零。':'lseek 返回的是偏移量，不能当作新 FD。它还会把父进程共用的位置一起移回开头。'):(i===1?'父进程移动的是 OFD A。再看子进程所在的 OFD B。':'read 会从当前位置继续。子进程已经读过 A。');
 }
 
@@ -84,15 +87,17 @@ async function advance(n){
 }
 function record(){
  if(!closed||!report)return;
- const mode=['独立完成','辅助完成','参考完成'][level];
+ const mode=['操作完成','使用提示','查看答案'][level];
  const m={id:'fd',title:'文件描述符与共享文件偏移',run:started,seconds:Math.round((Date.now()-started)/1000),steps:5,hints:hintCount,auto:0,errors:attempts+Number(!first),answer:level===2,mode,review:first};
  MiniOS.mark('fd');
+ LabFriends.show('done','换一份日志，如何让两个进程从不同位置开始读？');
  try{localStorage.setItem('minios-review-2',JSON.stringify([m,...MiniOS.reviews()].slice(0,120)))}catch{}
  MiniOS.pushState({reviews:[m]});store(memo,null);report=null;$('help').innerHTML='';
  status('实验已完成 · '+mode+' · 右侧为历史快照');
  $('steps').lastElementChild.className='past'
 }
 function ready(){
+ LabFriends.mount('fd');
  report=null;closed=false;stage=-1;first=null;level=hintCount=attempts=0;guess='';started=Date.now();
  $('steps').innerHTML='';$('help').innerHTML='';$('stop').hidden=true;
  $('task').innerHTML='<small>实验目标　/　日志复核</small><h2>两个进程，各自从哪里开始读？</h2><p>先创建一个真实的子进程。接下来会依次读取日志、检查共享偏移，再让子进程独立打开文件。</p><div id="actions"><button class="go" data-do="create">创建子进程</button></div>';

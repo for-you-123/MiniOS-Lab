@@ -1,4 +1,6 @@
 """Teaching evidence is separate from the lifetime of an engine."""
+import errno
+
 PROBES=dict(zip('3_1 3_2 3_3 4_3 4_4 5_1 5_3 6_1 6_2 7_5 8_1 8_4 9_2 9_3 10_1 10_3'.split(),
                 'fd-types fd-io fd-io fork-exec zombie redirect pipe-eof signal-pending handler msg threads lock condition rwlock tcp byteorder'.split()))
 SOURCES={'1_1':['uname','release'],'1_3':['pwd','ls'],'2_2':['readelf']*2,
@@ -60,11 +62,31 @@ def assess(session,r):
             if any(None in line for line in pos):
                 r['notice'] += ' 当前 fdinfo 证据不完整，请检查本机 /proc 读取条件。'
     else:
-        tasks=['启动空管道读者','写入并唤醒读者','关闭写端','读到 EOF']
-        if op=='block_read' and f['reader_active']:seen.add(0)
-        if op=='write' and 0 in seen and read.get('data')=='HELLO' and not f['reader_active']:seen.add(1)
-        if op=='close_writer':seen.add(2)
-        if op=='read' and f['writers']==0 and read.get('return')==0:seen.add(3)
+        tasks=['空读得到 EAGAIN','让读者在空管道上等待','写入 HELLO 唤醒读者',
+               '再次写入后带着未读数据关闭写端','关写端后读出 HELLO','再读得到 EOF']
+        # last_read survives unrelated actions. Only the issuing operation can earn a mark.
+        if op=='read' and f['writers'] and read.get('return')==-1 and read.get('errno')==errno.EAGAIN:
+            seen.add(0)
+        if op=='block_read' and 0 in seen and f['reader_active']:
+            seen.add(1)
+        if op=='write' and 1 in seen and not f['reader_active']:
+            if session.report['facts']['reader_active'] and read.get('data')=='HELLO':
+                seen.add(2)
+            elif 2 in seen and f['unread']>0:
+                session.queued_hello=True
+        if op=='close_writer' and 2 in seen and not f['writers']:
+            if f['unread']>0 and getattr(session,'queued_hello',False):
+                seen.add(3)
+            else:
+                r['notice']+=' 本轮没有保留第二次写入的数据。重新开始，唤醒读者后再写一次 HELLO。'
+        if op=='read' and 3 in seen and not f['writers']:
+            if read.get('return',0)>0 and 'HELLO' in read.get('data',''):
+                seen.add(4)
+            elif 4 in seen and read.get('return')==0:
+                seen.add(5)
+        if op=='finish' and len(seen)<len(tasks):
+            missing=next(t for i,t in enumerate(tasks) if i not in seen)
+            r['notice']=f'还缺少「{missing}」的证据。请重新开始，按任务顺序操作。'
     r['goals']=[dict(label=t,ok=i in seen) for i,t in enumerate(tasks)]
     r['passed']=r['done'] and r['phase']!='step_limit' and len(seen)==len(tasks)
 

@@ -1,7 +1,7 @@
 // Logic smoke test, not a browser rendering test.
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const dom={},data={};
-function el(tag,cls,textContent){return {tag,textContent,children:[],append(...x){this.children.push(...x)},after(x){dom[x.id]=x},remove(){delete dom[this.id]},scrollIntoView(){},querySelectorAll(){return this.children.filter(x=>x.tag==='button')}}}
+function el(tag,cls,textContent){return {tag,textContent,setAttribute(k,v){this[k]=v},children:[],append(...x){this.children.push(...x)},after(x){dom[x.id]=x},remove(){delete dom[this.id]},scrollIntoView(){},querySelectorAll(){return this.children.filter(x=>x.tag==='button')}}}
 const ctx={MiniOS:{create:el},document:{getElementById:id=>dom[id]},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},setInterval(){}};
 const {Learning,Guide}=vm.runInNewContext(['catalog','guide'].map(x=>fs.readFileSync('static/'+x+'.js','utf8')).join('\n')+'\n;({Learning,Guide})',ctx);
 assert.equal(Object.keys(Guide).length,35);

@@ -41,6 +41,7 @@ def audit(size,dest):
             report['checks'].append('drawer')
         p.locator('#chapters .chapter').nth(1).locator('.experiment-row[href*="exp=fd"]').click()
         p.wait_for_selector('#actions button')
+        p.wait_for_selector('a.nav-lesson.active[data-exp="fd"]',state='attached')
         assert p.locator('a.nav-lesson.active[data-exp="fd"]').count()==1
         p.get_by_role('button',name='创建子进程',exact=True).click()
         p.wait_for_selector('#screen .track')
@@ -72,6 +73,7 @@ def audit(size,dest):
                 else:
                     p.wait_for_selector('#output .sys')
                     assert p.inner_text('#task').strip()
+                p.wait_for_selector('.reading-switch')
                 metrics=p.evaluate('''() => {
                   const rect=s=>document.querySelector(s).getBoundingClientRect();
                   const over=[...document.querySelectorAll('.workspace,.lesson-body,.observe-body,.sidebar,.output')].filter(x=>x.scrollWidth>x.clientWidth+1);

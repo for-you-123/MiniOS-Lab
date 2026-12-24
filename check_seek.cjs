@@ -8,7 +8,9 @@ const vm=require('node:vm'),assert=require('node:assert/strict');
  const js=await (await get('seek.js')).text();
  for(const level of [0,1,2]){
  const nodes={},pending=[],store={};
- const ctx={console,assert,Date,URLSearchParams,location:{search:'?exp=3_1',host:'localhost'},
+ // The controller emits coach events. Rendering is covered by acceptance/friends.py.
+ const LabFriends={mount(id){assert(id)},show(stage,text){assert(stage);assert(text)}};
+ const ctx={LabFriends,console,assert,Date,URLSearchParams,location:{search:'?exp=3_1',host:'localhost'},
  document:{body:{dataset:{page:'lab'}},getElementById(id){if(['nav','sidebar','sync-warning'].includes(id))return null;return nodes[id]??={value:'',lastElementChild:{},setAttribute(){},focus(){}}},addEventListener(){},querySelectorAll(){return []},querySelector(){return null}},
  localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},addEventListener(){},level,
  fetch:(p,opt)=>{let result=fetch(new URL(p,base),opt);pending.push(result);return result}};
@@ -34,7 +36,7 @@ const vm=require('node:vm'),assert=require('node:assert/strict');
  })()`,Object.assign(ctx,{wait:()=>new Promise(r=>setTimeout(r,10))}));
  await Promise.all(pending);
  const saved=await (await get('api/state')).json();
- assert(saved.completed['3_1']);assert.equal(saved.reviews[0].mode,['独立完成','辅助完成','参考完成'][level]);
+ assert(saved.completed['3_1']);assert.equal(saved.reviews[0].mode,['操作完成','使用提示','查看答案'][level]);
  console.log(saved.reviews[0].mode,'OK');
  }
 })().catch(e=>{console.error(e);process.exitCode=1});

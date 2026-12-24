@@ -17,7 +17,7 @@ const notes=[
 ];
 function toolsPanel(){
  opened=-1;
- return '<section class="tutor"><div class="line"><b>操作指导</b><small id="mode">'+['尚未使用','已用提示','已看答案'][helpLevel]+'</small></div><div class="tabs">'+['思路提示','相关知识','完整答案与解析'].map((name,i)=>'<button type="button" id="tab'+i+'" aria-expanded="false" aria-controls="guide" data-action="assist('+i+')">'+name+'</button>').join('')+'</div><div id="guide" hidden></div></section>'
+ return '<section class="tutor"><div class="line"><b>操作指导</b><small id="mode">'+['尚未使用','已用提示','已看答案'][helpLevel]+'</small></div><div class="tabs">'+['思路提示','本步知识','完整答案与解析'].map((name,i)=>'<button type="button" id="tab'+i+'" aria-expanded="false" aria-controls="guide" data-action="assist('+i+')">'+name+'</button>').join('')+'</div><div id="guide" hidden></div></section>'
 }
 function assist(i){
  opened=opened===i?-1:i;
@@ -26,7 +26,7 @@ function assist(i){
  if(opened<0)return;
  if(!finished&&i!==2)hints++;
  if(!finished)helpLevel=Math.max(helpLevel,i===2?2:1);
- $('mode').textContent=finished?['独立完成','辅助完成','参考完成'][helpLevel]:['尚未使用','已用提示','已看答案'][helpLevel];
+ $('mode').textContent=finished?['操作完成','使用提示','查看答案'][helpLevel]:['尚未使用','已用提示','已看答案'][helpLevel];
  $('guide').innerHTML=notes[step][i]+(i===2?'<button class="fill" data-action="applyAnswer()">'+['填入命令','填入定位语句','选中判断条件','选中修复条件','填入计算结果'][step]+'　↗</button><small>填入后仍需自己运行或提交。</small>'+(step>0&&step<4?'<details><summary>完整 C 程序与运行结果</summary><div id="source"></div></details>':''):'');
  if(i===2&&step>0&&step<4)$('source').innerHTML=FULLCODE;
 }
@@ -40,21 +40,28 @@ function applyAnswer(){
 function complete(){
  if(finished)return;
  finished=true;
- const label=['独立完成','辅助完成','参考完成'][helpLevel];
+ const label=['操作完成','使用提示','查看答案'][helpLevel];
  $('mode').textContent=label;
  const record={run:started,id:'3_1',title:'普通文件、管道与字符设备',mode:label,seconds:Math.round((Date.now()-started)/1000),steps:5,errors,hints,auto:0,answer:helpLevel===2,review:firstChallenge};
  MiniOS.mark('3_1');
+ LabFriends.show('done','如果日志只能顺序读，如何保留最近 100 行供回放？');
  try{localStorage.setItem('minios-review-2',JSON.stringify([record,...MiniOS.reviews()].slice(0,120)))}catch{}
  MiniOS.pushState({reviews:[record]});
  $('advance').innerHTML='<div class="feedback ok">本轮记录 · '+label+'<br>五项任务均已完成。可在首页查看学习记录。</div>'+go('重新独立挑战','location.reload()');
 }
 
-function msg(text,ok=false){if(!ok)errors++;$('msg').className='feedback'+(ok?' ok':'');$('msg').textContent=text}
+function msg(text,ok=false){
+ if(!ok)errors++;
+ $('msg').className='feedback'+(ok?' ok':'');$('msg').textContent=text;
+ LabFriends.show(ok?'observe':'help',text);
+}
 function log(t){$('log').textContent=t;$('log').scrollTop=$('log').scrollHeight}
 function info(s){$('info').innerHTML=s}
 function task(t,s){$('task').innerHTML='<small>任务 0'+(step+1)+' / 05</small><h2>'+t+'</h2>'+s+'<div id="msg" role="status"></div><div id="advance"></div>'+toolsPanel()}
 function pass(s){msg(s,true);$('advance').innerHTML=go('继续下一步','page('+(step+1)+')')}
 async function page(i){
+ if(i===0)LabFriends.mount('3_1');
+ else LabFriends.show('ask',['','想回到文件开头，该从哪个基准位置计算偏移？','定位返回 0，一定表示操作失败吗？','遇到 ESPIPE 后，日志还能顺序读取吗？','写满后再来一行，最早的哪条记录会被覆盖？'][i]);
  $('task').parentElement?.scrollTo(0,0);
  $('clear-output').hidden=i!==0;
  step=i;$('steps').innerHTML=['调查对象','补全代码','定位故障','修复读取','独立挑战'].map((s,j)=>'<span class="'+(i===j?'on':i>j?'past':'')+'">0'+(j+1)+'　'+s+'</span>').join('');
@@ -90,6 +97,7 @@ $('form').onsubmit=e=>{
   const r=await request({command});
   $('input').value='';
   for(const f of r.seen)seen.add(f);
+  LabFriends.show(seen.size?'observe':'help',seen.size===4?'已收集四项证据。根据文件类型或权限串的首字符逐项分类。':'已查到 '+seen.size+' 个对象。还需查看 '+files.filter(f=>!seen.has(f)).join('、')+'。');
   trail.push('$ '+command+'\n'+r.text.trim());
   log(trail.join('\n'));update();$('msg').textContent='';$('msg').className='';
  });

@@ -45,7 +45,7 @@
     $('facts-panel').hidden=false;$('facts').innerHTML=scene(r);
     $('goals').replaceChildren(el('h2','验收条件'),...r.goals.map(g=>el('div',(g.ok?'✓ ':'○ ')+g.label,'milestone'+(g.ok?' done':''))));
     if(r.detail && !history[0]?.textContent.startsWith(r.step+' · '))history.unshift(el('p',r.step+' · '+r.detail));
-    $('evidence-panel').hidden=!history.length;$('evidence').replaceChildren(...history.slice(0,6));
+    $('evidence-panel').hidden=!history.length;$('evidence').replaceChildren(...history.slice(0,exp==='pipe'?8:6));
     $('actions-panel').hidden=r.done;document.body.dataset.ended=String(r.done);$('actions').replaceChildren();
     let actions=r.actions;
     if(r.phase==='challenge'&&!actions.includes('finish_limit')){
@@ -60,6 +60,9 @@
       $('actions').append(b);
     }
     Learning.live(r);
+    if(!r.passed)LabFriends.live(r);
+    if(exp==='process')ProcessUnit.observe(r);
+    if(r.passed && typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('lesson-complete'));
     if(r.passed)window.MiniOS.mark(exp);
     $('status').className='status'+(r.passed?' ok':'');
     $('status').textContent=r.passed?'实验通过 · 已记录':r.done&&r.operation==='run_normal'?'对照完成，请重新开始并选择随机排错。':r.done?'本轮未达成全部条件，请重新开始。':'已达成 '+r.goals.filter(x=>x.ok).length+' / '+r.goals.length+' 项';
@@ -77,6 +80,8 @@
       }
       if(e.status===410 || (sessionId && e.status===500)){
         save(null);sessionId=null;Learning.stop();
+        LabFriends.show('stop','会话已结束。请重新开始，读取新一轮数据。');
+        $('life-track')?.remove();
         $('actions-panel').hidden=true;$('stop').hidden=true;
         $('phase').textContent='会话已结束 · 下方为历史记录';$('source').textContent='历史快照';document.body.dataset.ended='true';
       }
@@ -88,6 +93,8 @@
     const old=get();
     if(sessionId||old)await call({op:'stop',session_id:sessionId||old.id});
     Learning.stop();save(null);sessionId=null;
+    LabFriends.show('stop','本轮资源已释放。可重新开始实验。');
+    $('life-track')?.remove();
     $('actions-panel').hidden=true;$('stop').hidden=true;$('phase').textContent='已结束 · 以下是历史记录';$('source').textContent='历史快照';document.body.dataset.ended='true';$('status').textContent='会话已释放';
   }
   async function start(){
@@ -105,7 +112,8 @@
     for(const c of await window.MiniOS.chapters)for(const e of c.experiments)if(e.id===exp&&e.type==='live')meta={...e,chapter:c.id};
     if(!meta)throw Error('实验不存在，请返回目录。');
     $('knowledge').textContent=meta.knowledge+'　';
-    const a=el('a','查看知识点 ↗');a.href='knowledge.html?ch='+meta.chapter;a.target='_blank';a.rel='noopener';$('knowledge').append(a);
+    const a=el('a','查看知识点 ↗');a.href='knowledge.html?ch='+encodeURIComponent(meta.chapter)+'&return='+encodeURIComponent('live.html?exp='+exp);a.target='minios-reading';a.rel='opener';$('knowledge').append(a);
+    MiniOS.enableReader();
     const old=get();
     if(old?.exp===exp){
       try{render(await call({op:'resume',session_id:old.id}));return}

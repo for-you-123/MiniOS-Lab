@@ -1,5 +1,13 @@
 # 复测与重新录制
 
+## Step 4B 验收入口
+
+双击 `CHECK_Windows.cmd` 使用交互模式。若希望脚本自动读取新服务的网址、检查并停止本次测试服务，请在 Windows 命令行运行 `CHECK_Windows.cmd --auto`。需要 WSL2、可用的 Windows Python 和 Playwright、Edge 或 Chrome，以及下文的 Linux 依赖。使用独立状态目录，自动模式不打开可见浏览器窗口。
+
+检查 Windows-results 目录下的 host.txt、wsl.log、evidence.log、playwright.log 和各视口 audit.json。evidence.py 覆盖错误首答、真实编号、长度纠错、管道两条路径和全部页内阅读入口。完整浏览器通关另运行 acceptance/complete.py，须使用新的隔离实例。自动化结果只说明所测路径的功能表现。
+
+
+
 本目录放独立验收工具。日常学习只需按项目 README 启动服务。所有运行都应使用普通用户及可信隔离环境。不要把已有学习服务地址交给自动测试。
 
 ## Windows 主机

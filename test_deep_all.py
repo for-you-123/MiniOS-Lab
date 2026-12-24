@@ -17,7 +17,7 @@ def post(url, body):
 PATHS = {
     "process": ["create", "exit", "reap"],
     "fd": ["create","parent_read3","child_read","reopen","child_read","finish"],
-    "pipe": ["block_read","write","close_writer","read","finish"],
+    "pipe": ["read","block_read","write","write","close_writer","read","read","finish"],
     "shell": ["prepare", "run_challenge"],
 }
 
