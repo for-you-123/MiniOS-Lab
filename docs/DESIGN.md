@@ -2,7 +2,7 @@
 
 上海应用技术大学 · 队伍 ID `foryou123` · OS 应用开发赛道
 
-[项目入口](../README.md)　[演示提纲](DEMO.md)　演示视频计划在哔哩哔哩（B 站）发布。
+[项目入口](../README.md)　[演示提纲](DEMO.md)　[B 站完整演示视频](https://www.bilibili.com/video/BV1FfS4zHEwu/)
 
 ## 1　从看懂示例到解释现象
 
